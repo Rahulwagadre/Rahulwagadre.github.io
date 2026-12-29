@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rahul Wagadre, Java backend and full stack developer</title>
+<meta name="description" content="Java, Spring Boot, Kafka and React developer in Pune. See a working model of a microservice system that keeps booking while Kafka is down.">
+<link rel="canonical" href="https://rahulwagadre.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rahulwagadre.github.io/">
+<meta property="og:title" content="Rahul Wagadre, Java backend and full stack developer">
+<meta property="og:description" content="I build Java systems that keep working when a part of them stops.">
+<meta property="og:image" content="https://rahulwagadre.github.io/images/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b4650">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Rahul Wagadre","jobTitle":"Java Backend and Full Stack Developer","url":"https://rahulwagadre.github.io/","email":"mailto:rahulwagadre2000@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Pune","addressCountry":"IN"},"sameAs":["https://github.com/Rahulwagadre","https://www.linkedin.com/in/rahul-wagadre"],"knowsAbout":["Java","Spring Boot","Microservices","Apache Kafka","PostgreSQL","React"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+<div class="field">
+  <header class="wrap bar">
+    <a class="name" href="#top" id="top">Rahul Wagadre</a>
+    <nav aria-label="Main">
+      <a href="#project">Project</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="wrap hero" aria-labelledby="headline">
+    <h1 id="headline">I build Java systems that keep working when a part of them stops.</h1>
+    <div class="intro">
+      <p>I'm a Java backend and full stack developer in Pune, now at HCLTech. I work with Spring Boot, Kafka, PostgreSQL and React.</p>
+      <p class="actions">
+        <a class="button" href="mailto:rahulwagadre2000@gmail.com">Email me</a>
+        <a class="button quiet" href="Rahul_Wagadre_Resume.pdf" download>Download resume</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap model" aria-labelledby="model-title">
+    <div class="model-head">
+      <h2 id="model-title">Try it: stop Kafka, then book</h2>
+      <p id="status" role="status">Every booking sends an event that ends as an alert for the doctor.</p>
+    </div>
+
+    <div class="stations" id="stations">
+      <div class="station" id="scheduling">
+        <h3>Scheduling service</h3>
+        <p>Saves the booking and its event together</p>
+        <div class="tray" aria-hidden="true"></div>
+        <p class="count"><span><b id="booked">0</b> bookings saved</span><span id="held"></span></p>
+      </div>
+      <div class="station" id="kafka">
+        <h3>Kafka</h3>
+        <p>Keeps events until they are read</p>
+        <div class="tray" aria-hidden="true"></div>
+        <p class="count"><span><b id="waiting">0</b> events waiting</span></p>
+      </div>
+      <div class="station" id="notification">
+        <h3>Notification service</h3>
+        <p>Turns events into alerts</p>
+        <div class="tray" aria-hidden="true"></div>
+        <p class="count"><span><b id="delivered">0</b> alerts delivered</span></p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="button" id="book" type="button">Book 5 appointments</button>
+      <button class="button quiet" id="toggle-kafka" type="button">Stop Kafka</button>
+      <button class="button quiet" id="toggle-notification" type="button">Stop notifications</button>
+    </div>
+    <p class="note">This is a model of my clinic project below. In the real one, <a href="https://github.com/Rahulwagadre/smart-clinic-platform/blob/main/deploy/test/survive-outages.sh">a test</a> stops Kafka and four services in turn and checks that nothing is lost.</p>
+  </section>
+</div>
+
+<section class="wrap block" id="project" aria-labelledby="project-title">
+  <div class="lead">
+    <h2 id="project-title">Smart Clinic Platform</h2>
+    <p>A web app that many clinics share for appointments, visits and billing. I first finished it as one modular application and then split it into five Spring Boot services, each with its own database.</p>
+    <p class="links">
+      <a href="https://github.com/Rahulwagadre/smart-clinic-platform">Code on GitHub</a>
+      <a href="https://github.com/Rahulwagadre/smart-clinic-platform/blob/main/docs/technical-guide.md">Technical guide</a>
+      <a href="https://github.com/Rahulwagadre/smart-clinic-platform/blob/dev/docs/design-patterns.md">Design patterns</a>
+    </p>
+  </div>
+
+  <div class="screens">
+    <figure>
+      <img src="images/appointments.webp" width="1920" height="1200" alt="Appointment list of a sample clinic with times, patients, doctors and a status for each visit" loading="lazy">
+      <figcaption>The receptionist's day, with made-up patients</figcaption>
+    </figure>
+    <figure>
+      <img src="images/visit.webp" width="1920" height="1200" alt="A doctor's page for one patient with an allergy warning, vitals, notes and past visits" loading="lazy">
+      <figcaption>The doctor's view of one visit</figcaption>
+    </figure>
+  </div>
+
+  <h3 class="sub">What could go wrong, and what I did about it</h3>
+  <dl class="problems">
+    <div>
+      <dt>Two receptionists pick the same time</dt>
+      <dd>One SQL update takes the slot only while it is still open, so the database decides who was first.</dd>
+      <dd class="proof">200 requests at once, exactly 1 booking</dd>
+    </div>
+    <div>
+      <dt>Kafka goes down in the middle of the day</dt>
+      <dd>The event is saved in the same transaction as the booking and sent once Kafka is back. Events that arrive twice are recognised and skipped.</dd>
+      <dd class="proof">4,870 bookings, 4,870 alerts in the load test</dd>
+    </div>
+    <div>
+      <dt>A clinic asks for another clinic's patient</dt>
+      <dd>The clinic comes only from the signed login, and Hibernate adds it to every query. For anyone else, the record does not exist.</dd>
+      <dd class="proof">Tests try to break in on every code change</dd>
+    </div>
+    <div>
+      <dt>Free times load slowly when many people look</dt>
+      <dd>The load test led me to an N+1 query and a lock that was not needed. A test now counts the queries.</dd>
+      <dd class="proof">From 13 to 154 requests per second</dd>
+    </div>
+  </dl>
+  <p class="built">Built with Java 21, Spring Boot, Spring Cloud Gateway, Kafka, PostgreSQL, OpenFeign, Resilience4j, React, TypeScript, Docker, GitHub Actions, Prometheus and Grafana. Load-tested with 50 people at once on one 2-core machine: 134 bookings per second without a failure.</p>
+</section>
+
+<section class="tint" id="experience" aria-labelledby="experience-title">
+  <div class="wrap block">
+    <h2 id="experience-title">Experience</h2>
+    <article class="job">
+      <div class="when"><h3>HCLTech</h3><p>Senior Software Engineer</p><p>Since September 2025</p></div>
+      <div>
+        <p class="gist">A platform that watches the data flowing between enterprise systems, more than 10,000 transactions a day.</p>
+        <ul>
+          <li>Built it with Java 11 and Spring Boot across four connected systems.</li>
+          <li>Moved telemetry intake to asynchronous REST APIs with multithreading, which cut API overhead by 30%.</li>
+          <li>Made searching, reporting and sorting out incidents 40% faster with validated data in PostgreSQL.</li>
+          <li>Publish failed transactions to Kafka, so another service can send an email about them.</li>
+          <li>Developed the JWT-secured APIs of the admin console that 25+ operations engineers use.</li>
+        </ul>
+      </div>
+    </article>
+    <article class="job">
+      <div class="when"><h3>Wipro</h3><p>Project Engineer, Java</p><p>March 2023 to September 2025</p></div>
+      <div>
+        <p class="gist">An eMobility platform that monitors and manages charging for electric vehicles at 100+ stations.</p>
+        <ul>
+          <li>Developed Java 8 and Spring Boot microservices that sync station data with 99.5% reliability.</li>
+          <li>Secured the services with Spring Security, JWT and role-based access.</li>
+          <li>Connected REST APIs with React and Redux screens, which cut manual checks by 25%.</li>
+          <li>Automated builds with Jenkins and Docker, so releases take 30% less time.</li>
+          <li>Kept unit test coverage above 80% with JUnit and Mockito.</li>
+        </ul>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="wrap block" id="skills" aria-labelledby="skills-title">
+  <h2 id="skills-title">Skills</h2>
+  <dl class="skills">
+    <div><dt>Backend</dt><dd>Java, Spring Boot, Spring Security, Spring Data JPA, Hibernate, REST APIs, microservices, multithreading</dd></div>
+    <div><dt>Data and messaging</dt><dd>PostgreSQL, MySQL, Apache Kafka, Flyway</dd></div>
+    <div><dt>Frontend</dt><dd>React, Redux Toolkit, TypeScript, JavaScript, Tailwind CSS, Angular</dd></div>
+    <div><dt>Delivery</dt><dd>Docker, Jenkins, GitHub Actions, Prometheus, Grafana, Git, Maven</dd></div>
+    <div><dt>Testing</dt><dd>JUnit, Mockito, Playwright, load testing</dd></div>
+    <div><dt>Education</dt><dd>B.Tech in Computer Science and Engineering, IPS Academy, Indore, 2022. CGPA 8.58 of 10</dd></div>
+  </dl>
+</section>
+
+<section class="field contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <h2 id="contact-title">Need a Java developer? I can start on 30 January 2027.</h2>
+    <p><a class="mail" href="mailto:rahulwagadre2000@gmail.com">rahulwagadre2000@gmail.com</a></p>
+    <p class="links">
+      <a href="https://www.linkedin.com/in/rahul-wagadre">LinkedIn</a>
+      <a href="https://github.com/Rahulwagadre">GitHub</a>
+      <a href="Rahul_Wagadre_Resume.pdf" download>Download resume</a>
+    </p>
+  </div>
+</section>
+</main>
+<script src="model.js"></script>
+</body>
+</html>
